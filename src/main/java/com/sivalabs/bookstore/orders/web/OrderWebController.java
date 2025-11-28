@@ -41,20 +41,36 @@ class OrderWebController {
             @ModelAttribute @Valid OrderForm orderForm, BindingResult bindingResult, Model model, HttpSession session) {
         Cart cart = CartUtil.getCart(session);
         if (bindingResult.hasErrors()) {
+            log.warn("Order form validation failed: {}", bindingResult.getAllErrors());
             model.addAttribute("cart", cart);
             return "cart";
         }
-        Cart.LineItem lineItem = cart.getItem();
-        OrderItem orderItem = new OrderItem(
-                lineItem.getCode(), lineItem.getName(),
-                lineItem.getPrice(), lineItem.getQuantity());
-        var userId = new CreateOrderRequest.UserId(UserContextUtils.getCurrentUserIdOrThrow());
-        var request = new CreateOrderRequest(userId, orderForm.customer(), orderForm.deliveryAddress(), orderItem);
-        productServiceClient.validate(request.item().code(), request.item().price());
-        OrderEntity newOrder = OrderMapper.convertToEntity(request);
-        var savedOrder = orderService.createOrder(newOrder);
-        session.removeAttribute("cart");
-        return "redirect:/orders/" + savedOrder.getOrderNumber();
+
+        try {
+            Cart.LineItem lineItem = cart.getItem();
+            if (lineItem == null) {
+                log.warn("Attempted to create order with empty cart");
+                model.addAttribute("error", "Cart is empty");
+                model.addAttribute("cart", cart);
+                return "cart";
+            }
+
+            OrderItem orderItem = new OrderItem(
+                    lineItem.getCode(), lineItem.getName(),
+                    lineItem.getPrice(), lineItem.getQuantity());
+            var userId = new CreateOrderRequest.UserId(UserContextUtils.getCurrentUserIdOrThrow());
+            var request = new CreateOrderRequest(userId, orderForm.customer(), orderForm.deliveryAddress(), orderItem);
+            productServiceClient.validate(request.item().code(), request.item().price());
+            OrderEntity newOrder = OrderMapper.convertToEntity(request);
+            var savedOrder = orderService.createOrder(newOrder);
+            session.removeAttribute("cart");
+            return "redirect:/orders/" + savedOrder.getOrderNumber();
+        } catch (Exception e) {
+            log.error("Error creating order", e);
+            model.addAttribute("error", "Failed to create order. Please try again.");
+            model.addAttribute("cart", cart);
+            return "cart";
+        }
     }
 
     @GetMapping("/orders")

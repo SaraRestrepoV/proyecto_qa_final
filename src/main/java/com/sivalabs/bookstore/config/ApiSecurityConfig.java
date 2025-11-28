@@ -39,7 +39,8 @@ class ApiSecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/products", "/api/products/**")
                 .permitAll()
                 .anyRequest()
-                .authenticated());
+                .authenticated())
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/actuator/**"));
 
         http.oauth2ResourceServer(c -> c.jwt(Customizer.withDefaults()));
         http.exceptionHandling(c -> c.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)));

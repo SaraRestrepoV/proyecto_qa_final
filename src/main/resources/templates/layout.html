@@ -9,6 +9,8 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
     <title>BookStore</title>
     <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport"/>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
     <link rel="stylesheet" href="/webjars/bootstrap/css/bootstrap.css">
     <link rel="stylesheet" href="/css/styles.css">
 </head>
@@ -66,6 +68,14 @@
 
 <script src="/webjars/bootstrap/js/bootstrap.bundle.js"></script>
 <script src="/webjars/htmx.org/dist/htmx.min.js"></script>
+<script th:inline="javascript">
+    // Configurar CSRF token para HTMX
+    document.body.addEventListener('htmx:configRequest', function(event) {
+        var token = document.querySelector('meta[name="_csrf"]').getAttribute('content');
+        var header = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
+        event.detail.headers[header] = token;
+    });
+</script>
 <div layout:fragment="pageScripts">
 </div>
 </body>
