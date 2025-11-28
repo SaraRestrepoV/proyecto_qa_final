@@ -1,0 +1,4 @@
+services:
+  spring-modular-monolith:
+    ports:
+      - "8081:8080"
