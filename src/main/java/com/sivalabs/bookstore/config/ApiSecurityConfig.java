@@ -29,17 +29,17 @@ class ApiSecurityConfig {
         http.cors(CorsConfigurer::disable);
 
         http.authorizeHttpRequests(c -> c.requestMatchers(PUBLIC_RESOURCES)
-                .permitAll()
-                .requestMatchers(HttpMethod.OPTIONS, "/**")
-                .permitAll()
-                .requestMatchers("/api/login")
-                .permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/users")
-                .permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/products", "/api/products/**")
-                .permitAll()
-                .anyRequest()
-                .authenticated())
+                        .permitAll()
+                        .requestMatchers(HttpMethod.OPTIONS, "/**")
+                        .permitAll()
+                        .requestMatchers("/api/login")
+                        .permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/users")
+                        .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/products", "/api/products/**")
+                        .permitAll()
+                        .anyRequest()
+                        .authenticated())
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/actuator/**"));
 
         http.oauth2ResourceServer(c -> c.jwt(Customizer.withDefaults()));
